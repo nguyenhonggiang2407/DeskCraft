@@ -42,6 +42,8 @@ npm run test:browser
 
 GitHub Actions runs the same checks and deploys `dist` to GitHub Pages on every `main` push.
 
+The first local acceptance run passed typecheck, 3 Vitest model tests, the Vite build, 3 Playwright cases across desktop/390px mobile, and npm audit with 0 high vulnerabilities. See the [verification record](docs/VERIFICATION.md) and the checked-in [real run screenshots](docs/screenshots/).
+
 ## Interaction notes
 
 Select an object to reveal the inspector. Dragging releases onto the nearest grid point. A red dashed outline means the object is outside the room or overlaps another object; move it until the green selection outline returns. On a phone, use the two header buttons to open the library and inspector drawers.
