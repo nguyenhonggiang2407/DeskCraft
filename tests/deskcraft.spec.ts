@@ -1,0 +1,54 @@
+import { test, expect } from "@playwright/test";
+
+test("builds a room with templates, drag, keyboard, undo and export", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "DeskCraft" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Calm corner/ })).toBeVisible();
+  if ((page.viewportSize()?.width ?? 1000) <= 800) await page.getByRole("button", { name: "Open library" }).click();
+  await page.getByTestId("add-plant").evaluate((element) => (element as HTMLButtonElement).click());
+  await expect(page.getByRole("heading", { name: "Plant", exact: true })).toBeVisible();
+  const plant = page.locator('[data-item-id]').last();
+  const plantBox = await plant.boundingBox();
+  if (!plantBox) throw new Error("Plant did not render on the room canvas");
+  await page.mouse.move(plantBox.x + plantBox.width / 2, plantBox.y + plantBox.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(plantBox.x + plantBox.width / 2 + 46, plantBox.y + plantBox.height / 2 + 38);
+  await page.mouse.up();
+  await expect(page.locator(".save-state")).toContainText("snapped", { ignoreCase: true });
+  await page.getByLabel("Width", { exact: true }).fill("140");
+  await expect(page.getByLabel("Width", { exact: true })).toHaveValue("140");
+  const item = page.locator('[data-item-id]').last();
+  await item.focus();
+  await page.keyboard.press("r");
+  await page.keyboard.press("Shift+ArrowRight");
+  await expect(page.locator(".save-state")).toContainText("saved", { ignoreCase: true });
+  await page.getByRole("button", { name: "Undo" }).click();
+  await page.getByRole("button", { name: "Redo" }).click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: /JSON/ }).click();
+  const jsonFile = await download;
+  expect(jsonFile.suggestedFilename()).toMatch(/\.json$/);
+  const jsonPath = await jsonFile.path();
+  if (!jsonPath) throw new Error("JSON export did not create a file");
+  await page.locator('input[type="file"]').setInputFiles(jsonPath);
+  await expect(page.locator('[data-item-id]')).toHaveCount(6);
+  const pngDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: /Export PNG/ }).click();
+  expect((await pngDownload).suggestedFilename()).toMatch(/\.png$/);
+  await page.getByRole("button", { name: "Creative studio" }).evaluate((element) => (element as HTMLButtonElement).click());
+  await expect(page.getByRole("paragraph").filter({ hasText: "Creative studio" })).toBeVisible();
+  await page.screenshot({ path: `test-results/deskcraft-${page.viewportSize()?.width}.png`, fullPage: true });
+  await page.reload();
+  await expect(page.getByRole("paragraph").filter({ hasText: "Creative studio" })).toBeVisible();
+});
+
+test("supports a mobile library drawer and a blank room", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1000) > 800, "drawer behavior is covered by the mobile project");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open library" }).click();
+  await expect(page.getByText("Build your corner")).toBeVisible();
+  await page.screenshot({ path: "test-results/deskcraft-library-mobile.png", fullPage: true });
+  await page.getByRole("button", { name: "Start with a blank room" }).evaluate((element) => (element as HTMLButtonElement).click());
+  await expect(page.getByText("0 objects · 100 × 64 grid")).toBeVisible();
+  await page.screenshot({ path: "test-results/deskcraft-mobile.png", fullPage: true });
+});
