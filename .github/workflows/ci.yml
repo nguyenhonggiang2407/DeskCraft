@@ -27,4 +27,3 @@ jobs:
           path: |
             test-results
             playwright-report
-
