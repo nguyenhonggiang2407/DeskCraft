@@ -1,22 +1,44 @@
-# DeskCraft verification — 05/12/2026
+# Acceptance record — 06/12/2026
 
-The evidence in this file is from the local application at `http://127.0.0.1:4178` and from the checked-in Playwright screenshots. No external product feed, occupancy statistic or generated screenshot was used.
+This record supersedes the initial prototype's 05/12 run. That prototype had3 model tests and browser tests that bypassed some mobile interactions. The current suite uses visible controls and native pointer, touch and keyboard input; it exposed and verified fixes for pointer-capture deselection and modal initial focus.
 
-| Check | Result |
-| --- | --- |
-| TypeScript typecheck | passed |
-| Vitest model tests | 3 passed |
-| Vite production build | passed (`dist` generated) |
-| Playwright desktop | passed: template, add, drag, grid snap, resize, keyboard rotate/nudge, undo/redo, JSON export/import, PNG export, template switch and localStorage reload |
-| Playwright mobile (390px) | passed: library drawer, blank room, same interaction/export flow |
-| Playwright suite total | 3 passed, 1 intentional desktop skip for the mobile drawer-only case |
-| npm audit | 0 high vulnerabilities |
+## Completed local checks
 
-Screenshots are captured from those runs:
+| Check                          | Result                                                                                                                                                      |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit tests                     | **14 passed**, no failures/skips                                                                                                                            |
+| Chromium browser acceptance    | **20 passed**, no failures/skips; ten scenarios each at1440px desktop and390px touch emulation                                                              |
+| Narrow viewport/reduced motion | Both projects additionally switch to360px and emulate reduced motion; drawers, focus loops, Escape, gesture cancellation and no horizontal overflow checked |
+| Screenshot refresh             | Four capture cases passed after waiting for saved state; screenshot writes require `CAPTURE_EVIDENCE=1`                                                     |
 
-- `docs/screenshots/deskcraft-desktop.png` — 1440px studio after template switch.
-- `docs/screenshots/deskcraft-library-mobile.png` — 390px library drawer with the real SVG objects.
-- `docs/screenshots/deskcraft-blank-mobile.png` — 390px blank-room state.
-- `docs/screenshots/deskcraft-mobile.png` — 390px inspector view after a real selection flow.
+The14 unit cases cover grid snapping, collision/boundary geometry (including rotated separation and touching edges), resize limits/local axes/center, import schema and ID/color/size validation, undo/redo limits/branching, localStorage roundtrips, corrupt data retention and quota failure results.
 
-The browser test uses fictional local layout data and only the browser's `localStorage`; it does not call a backend or mutate a remote service.
+The20 browser cases cover:
+
+1. Both templates and content-preserving undo/redo.
+2. Empty room, all five library types and filters.
+3. Selection, name/size edits, duplicate, delete and autosave reload.
+4. Direct pointer tracking **before** release, grid snap **after** release, rendered position and one-step undo/redo.
+5. A real lower-right resize handle, fixed center, unsnapped live size and final grid size.
+6. Pointer rotation and inspector angle controls.
+7. Keyboard focus, movement, rotation, deletion and history shortcuts.
+8. Downloaded JSON equality and reimport; PNG signature,2000×1280 IHDR, IDAT and IEND chunks.
+9. Overlap/boundary warnings and four invalid import categories without losing the existing layout.
+   10.360px drawers, trapped focus, initial focus/return, Escape cancellation and reduced-motion settings.
+
+All layouts are fictional test data. The tests edit only their isolated browser context and use no backend. Mobile input is Chromium device/touch emulation, not a physical phone or Safari certification.
+
+## Screenshots
+
+- `docs/screenshots/deskcraft-desktop.png`:1440px Calm corner after both template/history flows.
+- `docs/screenshots/deskcraft-mobile.png`:390px workspace with real object controls.
+- `docs/screenshots/deskcraft-library-mobile.png`: real library drawer.
+- `docs/screenshots/deskcraft-blank-mobile.png`: blank room and first-action guidance.
+
+All four are original captures of the running app, not mockups. Furniture is original SVG artwork, not external product photography.
+
+## Publication verification
+
+The initial app was deployed at `d3316ab` through [CI47498409008](https://github.com/nguyenhonggiang2407/DeskCraft/actions/runs/47498409008) and [Pages47498408999](https://github.com/nguyenhonggiang2407/DeskCraft/actions/runs/47498408999). That historical run does not prove the current implementation.
+
+The completed implementation's final CI, Pages commit, public asset hashes and read-only/live browser smoke will be recorded here after publication. Deployment now depends on the successful check job in `ci.yml`, so build/unit/browser failure blocks publication.

@@ -1,53 +1,142 @@
 import { LIBRARY, ROOM } from "./data";
 import type { DeskItem, ItemKind, Validation, WorkspaceLayout } from "./types";
-
-export const snap = (value: number, grid: number = ROOM.grid) => Math.round(value / grid) * grid;
-
-export const makeItem = (kind: ItemKind, index: number): DeskItem => {
+export const MAX_ITEMS = 80;
+export const SIZE = { min: 80, maxWidth: 500, maxHeight: 400 };
+export type Point = { x: number; y: number };
+export const snap = (value: number, grid: number = ROOM.grid) =>
+  Math.round(value / grid) * grid;
+export const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, value));
+export const angle = (value: number) => ((value % 360) + 360) % 360;
+export const makeItem = (kind: ItemKind): DeskItem => {
   const definition = LIBRARY.find((entry) => entry.kind === kind)!;
   return {
-    id: `${kind}-${Date.now()}-${index}`,
+    id: `${kind}-${crypto.randomUUID()}`,
     kind,
     name: definition.label,
-    x: snap(ROOM.width / 2 - definition.width / 2),
-    y: snap(ROOM.height / 2 - definition.height / 2),
+    color: definition.color,
     width: definition.width,
     height: definition.height,
+    x: snap((ROOM.width - definition.width) / 2),
+    y: snap((ROOM.height - definition.height) / 2),
     rotation: 0,
-    color: definition.color,
   };
 };
-
-const bounds = (item: DeskItem) => {
-  const angle = Math.abs((item.rotation % 180) * Math.PI / 180);
-  const rotatedWidth = Math.abs(item.width * Math.cos(angle)) + Math.abs(item.height * Math.sin(angle));
-  const rotatedHeight = Math.abs(item.width * Math.sin(angle)) + Math.abs(item.height * Math.cos(angle));
-  return { left: item.x - (rotatedWidth - item.width) / 2, right: item.x + item.width + (rotatedWidth - item.width) / 2, top: item.y - (rotatedHeight - item.height) / 2, bottom: item.y + item.height + (rotatedHeight - item.height) / 2 };
-};
-
-const intersects = (a: ReturnType<typeof bounds>, b: ReturnType<typeof bounds>) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-
-export const validateItem = (item: DeskItem, all: DeskItem[]): Validation => {
-  const own = bounds(item);
-  const outOfBounds = own.left < 0 || own.top < 0 || own.right > ROOM.width || own.bottom > ROOM.height;
-  const overlaps = all.filter((candidate) => candidate.id !== item.id && intersects(own, bounds(candidate))).map((candidate) => candidate.id);
-  return { outOfBounds, overlaps };
-};
-
-export const validateLayout = (layout: WorkspaceLayout) => new Map(layout.items.map((item) => [item.id, validateItem(item, layout.items)]));
-
-export const normalizeImported = (value: unknown): WorkspaceLayout => {
-  if (!value || typeof value !== "object") throw new Error("The JSON must be an object.");
-  const candidate = value as Partial<WorkspaceLayout>;
-  if (candidate.version !== 1 || !Array.isArray(candidate.items)) throw new Error("This is not a DeskCraft layout v1 file.");
-  if (candidate.items.length > 80) throw new Error("A layout can contain up to 80 objects.");
-  const validKinds: ItemKind[] = ["desk", "chair", "shelf", "plant", "lamp"];
-  const items = candidate.items.map((item) => {
-    if (!item || typeof item !== "object" || !validKinds.includes((item as DeskItem).kind)) throw new Error("One object has an unknown type.");
-    const value = item as DeskItem;
-    const number = (key: keyof DeskItem) => typeof value[key] === "number" && Number.isFinite(value[key]);
-    if (!["x", "y", "width", "height", "rotation"].every((key) => number(key as keyof DeskItem))) throw new Error("Every object needs numeric position and size values.");
-    return { ...value, id: String(value.id || crypto.randomUUID()), name: String(value.name || value.kind), color: String(value.color || "#8b7b68") };
+export function corners(item: DeskItem): Point[] {
+  const rad = (item.rotation * Math.PI) / 180,
+    cos = Math.cos(rad),
+    sin = Math.sin(rad);
+  const cx = item.x + item.width / 2,
+    cy = item.y + item.height / 2;
+  return [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ].map(([sx, sy]) => {
+    const x = (sx * item.width) / 2,
+      y = (sy * item.height) / 2;
+    return { x: cx + x * cos - y * sin, y: cy + x * sin + y * cos };
   });
-  return { version: 1, name: String(candidate.name || "Imported room"), items };
-};
+}
+export function overlaps(a: DeskItem, b: DeskItem): boolean {
+  const one = corners(a),
+    two = corners(b);
+  const axes = [one, two].flatMap((points) =>
+    [0, 1].map((index) => ({
+      x: -(points[index + 1].y - points[index].y),
+      y: points[index + 1].x - points[index].x,
+    })),
+  );
+  return axes.every((axis) => {
+    const p = one.map((point) => point.x * axis.x + point.y * axis.y),
+      q = two.map((point) => point.x * axis.x + point.y * axis.y);
+    return (
+      Math.max(...p) > Math.min(...q) + 1e-6 &&
+      Math.max(...q) > Math.min(...p) + 1e-6
+    );
+  });
+}
+export const validateItem = (item: DeskItem, all: DeskItem[]): Validation => ({
+  outOfBounds: corners(item).some(
+    (p) =>
+      p.x < -1e-6 ||
+      p.y < -1e-6 ||
+      p.x > ROOM.width + 1e-6 ||
+      p.y > ROOM.height + 1e-6,
+  ),
+  overlaps: all
+    .filter((other) => other.id !== item.id && overlaps(item, other))
+    .map((other) => other.id),
+});
+export function resizeFromCenter(item: DeskItem, delta: Point): DeskItem {
+  const rad = (item.rotation * Math.PI) / 180;
+  const dx = delta.x * Math.cos(rad) + delta.y * Math.sin(rad),
+    dy = -delta.x * Math.sin(rad) + delta.y * Math.cos(rad);
+  const width = clamp(item.width + 2 * dx, SIZE.min, SIZE.maxWidth),
+    height = clamp(item.height + 2 * dy, SIZE.min, SIZE.maxHeight);
+  return {
+    ...item,
+    x: item.x + (item.width - width) / 2,
+    y: item.y + (item.height - height) / 2,
+    width,
+    height,
+  };
+}
+export function normalizeImported(value: unknown): WorkspaceLayout {
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw new Error("The JSON must be a layout object.");
+  const input = value as Record<string, unknown>;
+  if (input.version !== 1 || !Array.isArray(input.items))
+    throw new Error("Use a DeskCraft layout v1 JSON file.");
+  if (input.items.length > MAX_ITEMS)
+    throw new Error(`A layout can contain up to ${MAX_ITEMS} objects.`);
+  const text = (value: unknown, label: string) => {
+    if (typeof value !== "string" || !value.trim() || value.length > 80)
+      throw new Error(`${label} must be text between 1 and 80 characters.`);
+    return value.trim();
+  };
+  const ids = new Set<string>();
+  const items = input.items.map((entry: unknown): DeskItem => {
+    if (!entry || typeof entry !== "object" || Array.isArray(entry))
+      throw new Error("Each object must have position, size and type fields.");
+    const item = entry as Record<string, unknown>;
+    const kind = LIBRARY.find(
+      (definition) => definition.kind === item.kind,
+    )?.kind;
+    if (!kind) throw new Error("One object has an unknown type.");
+    const id = text(item.id, "Object ID");
+    if (!/^[\w-]+$/.test(id) || ids.has(id))
+      throw new Error(
+        "Object IDs must be unique letters, numbers, underscores or hyphens.",
+      );
+    ids.add(id);
+    const number = (key: string, min: number, max: number) => {
+      const val = item[key];
+      if (
+        typeof val !== "number" ||
+        !Number.isFinite(val) ||
+        val < min ||
+        val > max
+      )
+        throw new Error(
+          `Invalid ${key}: use a number between ${min} and ${max}.`,
+        );
+      return val;
+    };
+    if (typeof item.color !== "string" || !/^#[a-f0-9]{6}$/i.test(item.color))
+      throw new Error("Object colors must use a six-digit hex color.");
+    return {
+      id,
+      kind,
+      name: text(item.name, "Object name"),
+      color: item.color,
+      x: number("x", -ROOM.width * 2, ROOM.width * 3),
+      y: number("y", -ROOM.height * 2, ROOM.height * 3),
+      width: number("width", SIZE.min, SIZE.maxWidth),
+      height: number("height", SIZE.min, SIZE.maxHeight),
+      rotation: angle(number("rotation", -3600, 3600)),
+    };
+  });
+  return { version: 1, name: text(input.name, "Layout name"), items };
+}
