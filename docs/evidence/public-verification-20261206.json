@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-06",
+  "applicationCommit": "f7df33ae42b965bcf31b846971b03c54c20a3635",
+  "checks": [
+    {
+      "viewport": "1440x1000 Chromium",
+      "url": "https://nguyenhonggiang2407.github.io/DeskCraft/",
+      "status": 200,
+      "flows": [
+        "blank",
+        "add",
+        "select",
+        "resize inspector",
+        "rotate",
+        "undo",
+        "redo",
+        "JSON content",
+        "PNG signature and dimensions",
+        "autosave reload",
+        "template"
+      ],
+      "png": {
+        "width": 2000,
+        "height": 1280
+      },
+      "pageErrors": [],
+      "failedResponses": [],
+      "horizontalOverflow": false,
+      "screenshot": "docs/screenshots/deskcraft-live.png"
+    },
+    {
+      "viewport": "390x844 Chromium touch emulation",
+      "url": "https://nguyenhonggiang2407.github.io/DeskCraft/",
+      "status": 200,
+      "flows": [
+        "blank",
+        "add",
+        "select",
+        "resize inspector",
+        "rotate",
+        "undo",
+        "redo",
+        "JSON content",
+        "PNG signature and dimensions",
+        "autosave reload",
+        "template"
+      ],
+      "png": {
+        "width": 2000,
+        "height": 1280
+      },
+      "pageErrors": [],
+      "failedResponses": [],
+      "horizontalOverflow": false,
+      "screenshot": "docs/screenshots/deskcraft-live-mobile.png"
+    }
+  ],
+  "assets": [
+    {
+      "path": "assets/index-fMDLN15n.js",
+      "status": 200,
+      "bytes": 257467,
+      "sha256": "40e7e7c47d0885a282476cbde92a0349e998e21bac5e2e4727e1bf03ebc06176",
+      "matchesLocalProduction": true
+    },
+    {
+      "path": "assets/index-Xp7OpHbu.css",
+      "status": 200,
+      "bytes": 18190,
+      "sha256": "d610f6bac4a64bd70f5add5deefae7c34b691a5c83050a7cc826d978419ab821",
+      "matchesLocalProduction": true
+    },
+    {
+      "path": "favicon.svg",
+      "status": 200,
+      "bytes": 273,
+      "sha256": "af050b05d2ea4195fe3b9558754aff0fab57370c40f72d93efa8d7164821da58",
+      "matchesLocalProduction": true
+    },
+    {
+      "path": "licenses/react-MIT.txt",
+      "status": 200,
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "matchesLocalProduction": true
+    },
+    {
+      "path": "licenses/lucide-ISC.txt",
+      "status": 200,
+      "bytes": 3208,
+      "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57",
+      "matchesLocalProduction": true
+    }
+  ],
+  "scope": "Isolated browser contexts; all edits stay in localStorage; no backend, real account or physical-device claim."
+}

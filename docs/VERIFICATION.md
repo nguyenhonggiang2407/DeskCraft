@@ -40,8 +40,25 @@ All four are original captures of the running app, not mockups. Furniture is ori
 
 The initial app was deployed at `d3316ab` through [CI47498409008](https://github.com/nguyenhonggiang2407/DeskCraft/actions/runs/47498409008) and [Pages47498408999](https://github.com/nguyenhonggiang2407/DeskCraft/actions/runs/47498408999). That historical run does not prove the current implementation.
 
-The completed implementation's final CI, Pages commit, public asset hashes and read-only/live browser smoke will be recorded here after publication. Deployment now depends on the successful check job in `ci.yml`, so build/unit/browser failure blocks publication.
+The completed implementation is deployed from **`f7df33ae42b965bcf31b846971b03c54c20a3635`**. [CI 47667497174](https://github.com/nguyenhonggiang2407/DeskCraft/actions/runs/47667497174) completed successfully: formatting/typecheck, 14 unit tests, 20 browser tests and production build all passed. [Checks](https://github.com/nguyenhonggiang2407/DeskCraft/actions/runs/47667497174/job/146138722449) and [Pages deployment](https://github.com/nguyenhonggiang2407/DeskCraft/actions/runs/47667497174/job/146139155963) both succeeded. The browser report/JSON are retained as Actions artifacts.
+
+Deployment depends on the successful check job in `ci.yml`; the independent deployment workflow from the prototype was consolidated so a test failure blocks publication.
+
+## Public verification — 06 December 2026
+
+[Open DeskCraft](https://nguyenhonggiang2407.github.io/DeskCraft/) · [Machine-readable checks and hashes](evidence/public-verification-20261206.json)
+
+Two fresh Chromium contexts (desktop 1440×1000 and emulated-touch 390×844) opened the actual public URL with HTTP 200 and completed blank-room creation, add/select, width edit, rotation, undo/redo, JSON contents, PNG contents, localStorage reload and template switching. Both had no observed JavaScript errors, failed HTTP resource responses or horizontal overflow.
+
+The downloaded PNGs had a valid PNG signature and 2000×1280 dimensions. Public JS, CSS, favicon and shipped React/Lucide license notices matched the local production output **byte for byte**. These assertions and SHA-256 values are recorded in the linked JSON.
+
+Actual public captures after these interactions:
+
+- [Live desktop](screenshots/deskcraft-live.png)
+- [Live mobile](screenshots/deskcraft-live-mobile.png)
+
+The contexts used only fictional local layouts and were closed after verification. There is no backend or production user data to mutate. These checks do not establish real-device, Safari/Firefox, cloud-collaboration or physical room-measurement support.
 
 ### Cross-platform follow-up
 
-[Linux run 47666575873](https://github.com/nguyenhonggiang2407/DeskCraft/actions/runs/47666575873) passed 18 browser cases and failed 2 mobile cases after custom touch gestures. The retained trace showed selected objects remained valid, but the next header tap never activated a drawer. The test driver had detached its DevTools input session immediately after touch-end. It now retains one protocol session per page and waits for the application to finish the gesture before the next native tap. Click/tap assertions, focus checks and exported-file checks remain in place. This run blocked Pages publication as intended; a successful follow-up is required before final delivery.
+[Linux run 47666575873](https://github.com/nguyenhonggiang2407/DeskCraft/actions/runs/47666575873) passed 18 browser cases and failed 2 mobile cases after custom touch gestures. The retained trace showed selected objects remained valid, but the next header tap never activated a drawer. The test driver had detached its DevTools input session immediately after touch-end. It now retains one protocol session per page and waits for the application to finish the gesture before the next native tap. Click/tap assertions, focus checks and exported-file checks remain in place. The failed run blocked Pages publication. Follow-up run 47667497174 at `f7df33a` confirmed all 20 Chromium cases passing on Linux with no skips/failures; the associated Pages deployment also succeeded.

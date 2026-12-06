@@ -4,7 +4,7 @@
 
 [Open the live app](https://nguyenhonggiang2407.github.io/DeskCraft/) · [CI and Pages](https://github.com/nguyenhonggiang2407/DeskCraft/actions/workflows/ci.yml) · [Verification](docs/VERIFICATION.md)
 
-![DeskCraft running with the Creative studio layout](docs/screenshots/deskcraft-desktop.png)
+![DeskCraft running with the Calm corner layout](docs/screenshots/deskcraft-desktop.png)
 
 | Phone workspace                                            | Library drawer                                                   | Start from an empty room                                   |
 | ---------------------------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -86,6 +86,19 @@ Invalid imports leave the room unchanged. Corrupt saved data is not silently ove
 - Browser-local persistence only: no accounts, cloud sync, collaboration or server backup. Keep JSON backups; clearing site data removes the browser copy.
 - Desktop and mobile Chromium are covered in automation. Phone behavior is emulated; no physical-device, Safari or Firefox claim is made.
 - Undo history lasts for the current session; the latest layout persists after reload.
+
+## Verified publication
+
+The completed app is live at `f7df33a`. [CI and Pages 47667497174](https://github.com/nguyenhonggiang2407/DeskCraft/actions/runs/47667497174) passed formatting, typecheck, 14 unit tests, 20 Chromium scenarios and production build before deployment. The public app was then exercised at desktop 1440 and emulated-touch 390, including real JSON/PNG downloads and saved-layout reload; its JS/CSS matched the checked production output. [Scope, results and hashes](docs/VERIFICATION.md#public-verification--06-december2026).
+
+<details>
+<summary>Actual public Pages screenshots</summary>
+
+![DeskCraft on public Pages after the live workflow check](docs/screenshots/deskcraft-live.png)
+
+[Mobile public capture](docs/screenshots/deskcraft-live-mobile.png). Both captures use the provided Creative studio layout in isolated browser contexts; no generated screenshot or real user data was used.
+
+</details>
 
 ## Sources and license
 
