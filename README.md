@@ -89,7 +89,7 @@ Invalid imports leave the room unchanged. Corrupt saved data is not silently ove
 
 ## Verified publication
 
-The completed app is live at `f7df33a`. [CI and Pages 47667497174](https://github.com/nguyenhonggiang2407/DeskCraft/actions/runs/47667497174) passed formatting, typecheck, 14 unit tests, 20 Chromium scenarios and production build before deployment. The public app was then exercised at desktop 1440 and emulated-touch 390, including real JSON/PNG downloads and saved-layout reload; its JS/CSS matched the checked production output. [Scope, results and hashes](docs/VERIFICATION.md#public-verification--06-december2026).
+The completed app is live at `f7df33a`. [CI and Pages 47667497174](https://github.com/nguyenhonggiang2407/DeskCraft/actions/runs/47667497174) passed formatting, typecheck, 14 unit tests, 20 Chromium scenarios and production build before deployment. The public app was then exercised at desktop 1440 and emulated-touch 390, including real JSON/PNG downloads and saved-layout reload; its JS/CSS matched the checked production output. [Scope, results and hashes](docs/VERIFICATION.md).
 
 <details>
 <summary>Actual public Pages screenshots</summary>
