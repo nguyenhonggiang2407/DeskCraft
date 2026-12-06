@@ -3,6 +3,7 @@ import {
   test,
   expect,
   type Download,
+  type CDPSession,
   type Locator,
   type Page,
 } from "@playwright/test";
@@ -23,6 +24,7 @@ type Item = {
 type Layout = { version: 1; name: string; items: Item[] };
 type Point = { x: number; y: number };
 const STORAGE_KEY = "deskcraft-layout-v1";
+const touchSessions = new WeakMap<Page, CDPSession>();
 const desk: Item = {
   id: "test-desk",
   kind: "desk",
@@ -161,9 +163,12 @@ async function center(target: Locator): Promise<Point> {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 async function pointer(page: Page, start: Point) {
-  const session = test.info().project.use.hasTouch
-    ? await page.context().newCDPSession(page)
-    : null;
+  let session: CDPSession | null = null;
+  if (test.info().project.use.hasTouch) {
+    session =
+      touchSessions.get(page) ?? (await page.context().newCDPSession(page));
+    touchSessions.set(page, session);
+  }
   if (session)
     await session.send("Input.dispatchTouchEvent", {
       type: "touchStart",
@@ -188,8 +193,10 @@ async function pointer(page: Page, start: Point) {
           type: "touchEnd",
           touchPoints: [],
         });
-        await session.detach();
       } else await page.mouse.up();
+      // Keep the protocol session alive for the page and wait for the UI to
+      // finish the gesture before sending another native tap.
+      await expect(canvas(page)).toHaveAttribute("data-interacting", "none");
     },
   };
 }

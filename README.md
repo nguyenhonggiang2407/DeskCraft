@@ -27,18 +27,18 @@ Red outlines and short messages explain overlaps or boundary crossings. Coordina
 | Action      | Mouse / touch                              | Keyboard                                                    |
 | ----------- | ------------------------------------------ | ----------------------------------------------------------- |
 | Select      | Click or tap an object                     | Tab, then Enter or Space                                    |
-| Move        | Drag the object                            | Arrows:5px; Shift+arrows:20px                               |
+| Move        | Drag the object                            | Arrows: 5px; Shift+arrows: 20px                             |
 | Resize      | Drag the lower-right handle                | Tab to its resize handle, then arrows; or edit Width/Height |
 | Rotate      | Drag the upper handle                      | R:+15°; handle arrows; inspector controls                   |
 | Delete      | Inspector **Delete object**                | Delete or Backspace on an object                            |
 | Undo / redo | Toolbar buttons                            | Ctrl/⌘+Z; Ctrl/⌘+Shift+Z; Ctrl/⌘+Y                          |
 | Cancel      | Pointer cancel restores the starting state | Escape cancels a live gesture or closes a drawer            |
 
-Object cards lift on hover. Selection exposes handles and slides the inspector content into place. Placement, template changes, undo and redo use short160–180ms transitions; pointer tracking itself has no easing. Reduced-motion users get the same controls with transitions disabled. Mobile dialogs keep keyboard focus inside and return focus when closed.
+Object cards lift on hover. Selection exposes handles and slides the inspector content into place. Placement, template changes, undo and redo use short 160–180ms transitions; pointer tracking itself has no easing. Reduced-motion users get the same controls with transitions disabled. Mobile dialogs keep keyboard focus inside and return focus when closed.
 
 ## Run and verify
 
-Requires Node22.12+ (Node24 also tested) and npm.
+Requires Node 22.12+ (Node 24 also tested) and npm.
 
 ```bash
 npm ci
@@ -72,7 +72,7 @@ Ordinary tests and CI do not overwrite the checked-in screenshots. Browser trace
 
 - [Geometry and import schema](src/model.ts): rotated-rectangle collision detection, resize math, finite bounds, unique IDs and strict validation.
 - [Canvas](src/components/WorkspaceCanvas.tsx): SVG-coordinate pointer capture, resize/rotate handles and accessible object controls.
-- [History](src/history.ts): immutable snapshots; one completed gesture is one undo step, with a50-step cap.
+- [History](src/history.ts): immutable snapshots; one completed gesture is one undo step, with a 50-step cap.
 - [Storage](src/storage.ts): versioned localStorage validation and explicit failure results.
 - [PNG export](src/export.ts): renders the SVG without editor overlays and releases temporary URLs.
 - [Browser acceptance](tests/deskcraft.spec.ts): real clicks/taps, mouse and touch gestures, decoded JSON and PNG contents, reload and narrow-screen focus behavior.
@@ -81,7 +81,7 @@ Invalid imports leave the room unchanged. Corrupt saved data is not silently ove
 
 ## Scope and limits
 
-- Illustrative2D planning in **pixels**, without physical measurement, ergonomics certification, prices, 3D or automatic arrangement.
+- Illustrative 2D planning in **pixels**, without physical measurement, ergonomics certification, prices, 3D or automatic arrangement.
 - Rotated bounding rectangles represent object footprints; warnings are advisory and do not prevent saving.
 - Browser-local persistence only: no accounts, cloud sync, collaboration or server backup. Keep JSON backups; clearing site data removes the browser copy.
 - Desktop and mobile Chromium are covered in automation. Phone behavior is emulated; no physical-device, Safari or Firefox claim is made.
